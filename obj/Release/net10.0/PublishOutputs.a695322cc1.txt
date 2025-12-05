@@ -1,0 +1,7 @@
+C:\Proyectos\PragmaForms\PragmaForms\bin\Release\net10.0\publish\PragmaForms.exe
+C:\Proyectos\PragmaForms\PragmaForms\bin\Release\net10.0\publish\appsettings.Development.json
+C:\Proyectos\PragmaForms\PragmaForms\bin\Release\net10.0\publish\appsettings.json
+C:\Proyectos\PragmaForms\PragmaForms\bin\Release\net10.0\publish\PragmaForms.dll
+C:\Proyectos\PragmaForms\PragmaForms\bin\Release\net10.0\publish\PragmaForms.deps.json
+C:\Proyectos\PragmaForms\PragmaForms\bin\Release\net10.0\publish\PragmaForms.runtimeconfig.json
+C:\Proyectos\PragmaForms\PragmaForms\bin\Release\net10.0\publish\PragmaForms.pdb

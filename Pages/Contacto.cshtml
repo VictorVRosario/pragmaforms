@@ -1,0 +1,489 @@
+@page "/solicitudes"
+@model ContactoModel
+@{
+    ViewData["Title"] = "Formulario de Solicitudes";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Solicitudes - Pragma Capital</title>
+    <link rel="stylesheet" href="~/css/solicitudes.css">
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <div class="logo">
+                <img src="~/images/logo-pragma.svg" alt="Pragma Capital" style="height: 60px;">
+            </div>
+            <h1>Formulario de Solicitudes</h1>
+            <p>Complete todos los campos requeridos</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-step active"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+        </div>
+
+        @if (ViewData["Confirmacion"] != null)
+        {
+            <div class="form-body">
+                <div class="alert alert-success">
+                    @ViewData["Confirmacion"]
+                </div>
+            </div>
+        }
+
+        <form method="post" enctype="multipart/form-data" class="form-body">
+            <div class="form-section">
+                <div class="section-title">Datos Personales</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="required" for="nombre">Nombre</label>
+                        <input type="text" id="nombre" name="Nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="required" for="apellido">Apellido</label>
+                        <input type="text" id="apellido" name="Apellido" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required" for="email">Correo Electrónico</label>
+                    <input type="email" id="email" name="Email" placeholder="ejemplo@ejemplo.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="required" for="telefono">Número de Contacto</label>
+                    <input type="tel" id="telefono" name="Telefono" placeholder="809-000-0000" maxlength="12" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="required" for="documento">Documento (Cédula/Pasaporte)</label>
+                        <input type="text" id="documento" name="Documento" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="required" for="copiaDocumento">Copia de Documento</label>
+                        <div class="file-upload" onclick="document.getElementById('copiaDocumento').click()">
+                            <div class="file-upload-icon">📄</div>
+                            <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo</div>
+                            <input type="file" id="copiaDocumento" name="CopiaDocumento" accept=".pdf,.jpg,.png" required>
+                            <div class="file-name" id="copiaDocumento-name" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Información del Proyecto</div>
+
+                <div class="form-group">
+                    <label class="required">Seleccione el Proyecto</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="brisas" name="Proyecto" value="Brisas del Este" required>
+                            <label for="brisas">Brisas del Este</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="samanes" name="Proyecto" value="Samanes del Este">
+                            <label for="samanes">Samanes del Este</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="paraiso" name="Proyecto" value="Paraíso del Este">
+                            <label for="paraiso">Paraíso del Este</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="otro" name="Proyecto" value="Otro">
+                            <label for="otro">Otro</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="required" for="lote">Lote</label>
+                        <input type="text" id="lote" name="Lote" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="required" for="manzana">Manzana</label>
+                        <input type="text" id="manzana" name="Manzana" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Tipo de Solicitud</div>
+
+                <div class="form-group">
+                    <label class="required" for="tipoSolicitud">Seleccione la solicitud a hacer</label>
+                    <select id="tipoSolicitud" name="TipoSolicitud" required onchange="mostrarSeccion()">
+                        <option value="">-- Seleccione --</option>
+                        <option value="construccion">Solicitud de aprobación de construcción</option>
+                        <option value="traspaso">Solicitud de traspaso y/o cesión de inmueble</option>
+                        <option value="subdivision">Solicitud de subdivisión de inmueble</option>
+                        <option value="reventa">Solicitud de reventa</option>
+                        <option value="mensura">Solicitud de actualización de mensura</option>
+                        <option value="financiamiento">Solicitud de financiamiento</option>
+                        <option value="desistimiento">Solicitud de desistimiento</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="seccion-construccion" class="form-section conditional-section">
+                <div class="section-title">Documentos para Aprobación de Construcción</div>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Favor subir en formato PDF los siguientes archivos</p>
+
+                <div class="form-group">
+                    <label class="required">Orientación y ubicación en el solar</label>
+                    <div class="file-upload" onclick="document.getElementById('orientacion').click()">
+                        <div class="file-upload-icon">📋</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="orientacion" name="Orientacion" accept=".pdf">
+                        <div class="file-name" id="orientacion-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Juego de planos arquitectónicos</label>
+                    <div class="file-upload" onclick="document.getElementById('planos').click()">
+                        <div class="file-upload-icon">📐</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="planos" name="Planos" accept=".pdf">
+                        <div class="file-name" id="planos-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Renders con perspectivas</label>
+                    <div class="file-upload" onclick="document.getElementById('renders').click()">
+                        <div class="file-upload-icon">🏠</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="renders" name="Renders" accept=".pdf">
+                        <div class="file-name" id="renders-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Planta de techo</label>
+                    <div class="file-upload" onclick="document.getElementById('techo').click()">
+                        <div class="file-upload-icon">🏗️</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="techo" name="Techo" accept=".pdf">
+                        <div class="file-name" id="techo-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Diseño depósito de desechos sólidos</label>
+                    <div class="file-upload" onclick="document.getElementById('desechos').click()">
+                        <div class="file-upload-icon">🗑️</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="desechos" name="Desechos" accept=".pdf">
+                        <div class="file-name" id="desechos-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Ubicación depósito de tanque de gas</label>
+                    <div class="file-upload" onclick="document.getElementById('gas').click()">
+                        <div class="file-upload-icon">⛽</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="gas" name="Gas" accept=".pdf">
+                        <div class="file-name" id="gas-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Ubicación calentador/paneles solares (si aplica)</label>
+                    <div class="file-upload" onclick="document.getElementById('solar').click()">
+                        <div class="file-upload-icon">☀️</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="solar" name="Solar" accept=".pdf">
+                        <div class="file-name" id="solar-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Diseño y materiales de verja</label>
+                    <div class="file-upload" onclick="document.getElementById('verja').click()">
+                        <div class="file-upload-icon">🚧</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="verja" name="Verja" accept=".pdf">
+                        <div class="file-name" id="verja-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Solución de aguas pluviales</label>
+                    <div class="file-upload" onclick="document.getElementById('pluviales').click()">
+                        <div class="file-upload-icon">💧</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="pluviales" name="Pluviales" accept=".pdf">
+                        <div class="file-name" id="pluviales-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Tabla de materiales generales</label>
+                    <div class="file-upload" onclick="document.getElementById('materiales').click()">
+                        <div class="file-upload-icon">📝</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="materiales" name="Materiales" accept=".pdf">
+                        <div class="file-name" id="materiales-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Soluciones de áreas verdes</label>
+                    <div class="file-upload" onclick="document.getElementById('areasverdes').click()">
+                        <div class="file-upload-icon">🌳</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="areasverdes" name="AreasVerdes" accept=".pdf">
+                        <div class="file-name" id="areasverdes-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Plano de linderos</label>
+                    <div class="file-upload" onclick="document.getElementById('linderos').click()">
+                        <div class="file-upload-icon">🗺️</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="linderos" name="Linderos" accept=".pdf">
+                        <div class="file-name" id="linderos-name" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-traspaso" class="form-section conditional-section">
+                <div class="section-title">Documentos para Traspaso/Cesión</div>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Favor subir en formato PDF los siguientes archivos</p>
+
+                <div class="form-group">
+                    <label class="required">Contrato de cesión del inmueble</label>
+                    <div class="file-upload" onclick="document.getElementById('contratoCesion').click()">
+                        <div class="file-upload-icon">📄</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo</div>
+                        <input type="file" id="contratoCesion" name="ContratoCesion" accept=".pdf">
+                        <div class="file-name" id="contratoCesion-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Documento de a quien estoy cediendo</label>
+                    <div class="file-upload" onclick="document.getElementById('documentoCesion').click()">
+                        <div class="file-upload-icon">🪪</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo (Cédula, Pasaporte...)</div>
+                        <input type="file" id="documentoCesion" name="DocumentoCesion" accept=".pdf,.jpg,.png">
+                        <div class="file-name" id="documentoCesion-name" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-subdivision" class="form-section conditional-section">
+                <div class="section-title">Documentos para Subdivisión</div>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Favor subir en formato PDF los siguientes archivos</p>
+
+                <div class="form-group">
+                    <label class="required">Plano de subdivisión de proyecto</label>
+                    <div class="file-upload" onclick="document.getElementById('planoSubdivision').click()">
+                        <div class="file-upload-icon">🗺️</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="planoSubdivision" name="PlanoSubdivision" accept=".pdf">
+                        <div class="file-name" id="planoSubdivision-name" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Carta de solicitud</label>
+                    <div class="file-upload" onclick="document.getElementById('cartaSubdivision').click()">
+                        <div class="file-upload-icon">📝</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="cartaSubdivision" name="CartaSubdivision" accept=".pdf">
+                        <div class="file-name" id="cartaSubdivision-name" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-reventa" class="form-section conditional-section">
+                <div class="section-title">Documentos para Reventa</div>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Favor subir en formato PDF los siguientes archivos</p>
+
+                <div class="form-group">
+                    <label class="required">Oferta de reventa</label>
+                    <div class="file-upload" onclick="document.getElementById('ofertaReventa').click()">
+                        <div class="file-upload-icon">💰</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="ofertaReventa" name="OfertaReventa" accept=".pdf">
+                        <div class="file-name" id="ofertaReventa-name" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-mensura" class="form-section conditional-section">
+                <div class="section-title">Documentos para Actualización de Mensura</div>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Favor subir en formato PDF los siguientes archivos</p>
+
+                <div class="form-group">
+                    <label class="required">Archivo de mensura</label>
+                    <div class="file-upload" onclick="document.getElementById('archivoMensura').click()">
+                        <div class="file-upload-icon">📏</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="archivoMensura" name="ArchivoMensura" accept=".pdf">
+                        <div class="file-name" id="archivoMensura-name" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-financiamiento" class="form-section conditional-section">
+                <div class="section-title">Documentos para Financiamiento</div>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Favor subir en formato PDF los siguientes archivos</p>
+
+                <div class="form-group">
+                    <label class="required">Archivos de financiamiento</label>
+                    <div class="file-upload" onclick="document.getElementById('archivosFinanciamiento').click()">
+                        <div class="file-upload-icon">🏦</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> archivos PDF</div>
+                        <input type="file" id="archivosFinanciamiento" name="ArchivosFinanciamiento" accept=".pdf" multiple>
+                        <div class="file-name" id="archivosFinanciamiento-name" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-desistimiento" class="form-section conditional-section">
+                <div class="section-title">Documentos para Desistimiento</div>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Favor subir en formato PDF los siguientes archivos</p>
+
+                <div class="form-group">
+                    <label for="razonDesistimiento">Razón de desistimiento</label>
+                    <textarea id="razonDesistimiento" name="RazonDesistimiento" rows="4" placeholder="Explique brevemente la razón de su desistimiento..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Carta de desistimiento</label>
+                    <div class="file-upload" onclick="document.getElementById('cartaDesistimiento').click()">
+                        <div class="file-upload-icon">📄</div>
+                        <div class="file-upload-text">Arrastra o <span>selecciona</span> un archivo PDF</div>
+                        <input type="file" id="cartaDesistimiento" name="CartaDesistimiento" accept=".pdf">
+                        <div class="file-name" id="cartaDesistimiento-name" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+    <div class="g-recaptcha" data-sitekey="6LfEjyAsAAAAAND5-6bxrVf67b9Sj6-AK_cOhT9m"></div>
+</div>
+            <button type="submit" class="btn-submit">Enviar Solicitud</button>
+        </form>
+    </div>
+
+    <script>
+        function mostrarSeccion() {
+            var tipo = document.getElementById('tipoSolicitud').value;
+            var secciones = document.querySelectorAll('.conditional-section');
+            for (var i = 0; i < secciones.length; i++) {
+                secciones[i].classList.remove('active');
+            }
+            if (tipo) {
+                var seccion = document.getElementById('seccion-' + tipo);
+                if (seccion) {
+                    seccion.classList.add('active');
+                }
+            }
+        }
+
+        var fileInputs = document.querySelectorAll('input[type="file"]');
+        for (var i = 0; i < fileInputs.length; i++) {
+            fileInputs[i].addEventListener('change', function() {
+                var nameDisplay = document.getElementById(this.id + '-name');
+                if (this.files.length > 0) {
+                    nameDisplay.textContent = this.files.length === 1 ? this.files[0].name : this.files.length + ' archivos seleccionados';
+                    nameDisplay.style.display = 'inline-block';
+                } else {
+                    nameDisplay.style.display = 'none';
+                }
+            });
+        }
+
+        var fileUploads = document.querySelectorAll('.file-upload');
+        for (var i = 0; i < fileUploads.length; i++) {
+            fileUploads[i].addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+            fileUploads[i].addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+            fileUploads[i].addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                var input = this.querySelector('input[type="file"]');
+                input.files = e.dataTransfer.files;
+                var event = new Event('change');
+                input.dispatchEvent(event);
+            });
+        }
+
+        document.getElementById('telefono').addEventListener('input', function(e) {
+            var value = e.target.value.replace(/\D/g, '');
+            if (value.length > 10) {
+                value = value.substring(0, 10);
+            }
+            if (value.length >= 7) {
+                value = value.substring(0, 3) + '-' + value.substring(3, 6) + '-' + value.substring(6);
+            } else if (value.length >= 4) {
+                value = value.substring(0, 3) + '-' + value.substring(3);
+            }
+            e.target.value = value;
+        });
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+    var recaptchaResponse = grecaptcha.getResponse();
+    if (!recaptchaResponse) {
+        e.preventDefault();
+        alert('Por favor complete el captcha.');
+        return;
+    }
+
+    var email = document.getElementById('email').value;
+
+            var arroba = String.fromCharCode(64);
+            var emailValido = email.indexOf(arroba) > 0 && email.indexOf('.') > email.indexOf(arroba) + 1;
+            if (!emailValido) {
+                e.preventDefault();
+                alert('Por favor ingrese un correo electrónico válido.');
+                document.getElementById('email').focus();
+                return;
+            }
+
+            var telefonoValido = /^\d{3}-\d{3}-\d{4}$/.test(telefono);
+            if (!telefonoValido) {
+                e.preventDefault();
+                alert('Por favor ingrese un número de teléfono válido (xxx-xxx-xxxx).');
+                document.getElementById('telefono').focus();
+                return;
+            }
+
+            if (!tipoSolicitud) {
+                e.preventDefault();
+                alert('Por favor seleccione un tipo de solicitud.');
+                document.getElementById('tipoSolicitud').focus();
+                return;
+            }
+
+            var proyectoSeleccionado = document.querySelector('input[name="Proyecto"]:checked');
+            if (!proyectoSeleccionado) {
+                e.preventDefault();
+                alert('Por favor seleccione un proyecto.');
+                return;
+            }
+        });
+    </script>
+</body>
+</html>
